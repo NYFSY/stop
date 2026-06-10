@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Vintage Minute Stopwatch</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    body {
+      background: radial-gradient(ellipse at center, #1a1a2e 0%, #0d0d1a 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Georgia', serif;
+      user-select: none;
+    }
+
+    .watch-container {
+      position: relative;
+      width: 340px;
+      height: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .crown {
+      width: 28px;
+      height: 52px;
+      background: linear-gradient(90deg, #1a3a6b 0%, #2a5aab 30%, #4a7adb 50%, #2a5aab 70%, #1a3a6b 100%);
+      border-radius: 5px 5px 4px 4px;
+      border: 2px solid #0a2a5b;
+      position: relative;
+      box-shadow: inset 0 2px 4px rgba(255,255,255,0.2), 2px 0 6px rgba(0,0,0,0.5);
+      z-index: 2;
+    }
+    .crown::before {
+      content: '';
+      position: absolute;
+      top: 6px; left: 4px; right: 4px;
+      height: 4px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 2px;
+    }
+    .crown::after {
+      content: '';
+      position: absolute;
+      top: 14px; left: 4px; right: 4px;
+      height: 4px;
+      background: rgba(255,255,255,0.25);
+      border-radius: 2px;
+    }
+    .crown-ridges {
+      position: absolute;
+      top: 22px; left: 4px; right: 4px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .crown-ridges span {
+      display: block;
+      height: 3px;
+      background: rgba(255,255,255,0.2);
+      border-radius: 1px;
+    }
+
+    .watch-case {
+      width: 320px;
+      height: 320px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #2a5aab 0%, #1a3a7b 30%, #0d2055 60%, #1a3a7b 80%, #2a5aab 100%);
+      box-shadow:
+        0 0 0 4px #0a2a5b,
+        0 0 0 8px #1a3a7b,
+        0 0 0 12px #0a1a4b,
+        0 20px 60px rgba(0,0,0,0.8),
+        inset 0 2px 8px rgba(255,255,255,0.15),
+        inset 0 -4px 12px rgba(0,0,0,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      margin-top: -4px;
+      z-index: 1;
+    }
+
+    .watch-case::before,
+    .watch-case::after {
+      content: '';
+      position: absolute;
+      width: 30px;
+      height: 20px;
+      background: linear-gradient(180deg, #2a5aab, #1a3a7b);
+      border-radius: 4px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.5);
+    }
+    .watch-case::before { top: 8px; left: 12px; transform: rotate(-35deg); }
+    .watch-case::after  { top: 8px; right: 12px; transform: rotate(35deg); }
+
+    .bezel {
+      width: 290px;
+      height: 290px;
+      border-radius: 50%;
+      background: conic-gradient(
+        #1a3a7b 0deg, #3a6acb 10deg, #1a3a7b 20deg,
+        #3a6acb 30deg, #1a3a7b 40deg, #3a6acb 50deg,
+        #1a3a7b 60deg, #3a6acb 70deg, #1a3a7b 80deg,
+        #3a6acb 90deg, #1a3a7b 100deg, #3a6acb 110deg,
+        #1a3a7b 120deg, #3a6acb 130deg, #1a3a7b 140deg,
+        #3a6acb 150deg, #1a3a7b 160deg, #3a6acb 170deg,
+        #1a3a7b 180deg, #3a6acb 190deg, #1a3a7b 200deg,
+        #3a6acb 210deg, #1a3a7b 220deg, #3a6acb 230deg,
+        #1a3a7b 240deg, #3a6acb 250deg, #1a3a7b 260deg,
+        #3a6acb 270deg, #1a3a7b 280deg, #3a6acb 290deg,
+        #1a3a7b 300deg, #3a6acb 310deg, #1a3a7b 320deg,
+        #3a6acb 330deg, #1a3a7b 340deg, #3a6acb 350deg, #1a3a7b 360deg
+      );
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 0 8px rgba(0,0,0,0.5);
+    }
+
+    .dial {
+      width: 258px;
+      height: 258px;
+      border-radius: 50%;
+      position: relative;
+      overflow: hidden;
+      background: #f5e8b0;
+      box-shadow: inset 0 2px 8px rgba(0,0,0,0.2);
+    }
+
+    .dial::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background:
+        radial-gradient(ellipse 18px 32px at 50% 8%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 18px 32px at 85% 15%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 18px 32px at 96% 50%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 18px 32px at 85% 85%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 18px 32px at 50% 92%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 18px 32px at 15% 85%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 18px 32px at 4% 50%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 18px 32px at 15% 15%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 14px 26px at 70% 6%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 14px 26px at 94% 30%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 14px 26px at 94% 70%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 14px 26px at 70% 94%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 14px 26px at 30% 94%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 14px 26px at 6% 70%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 14px 26px at 6% 30%, #f0c830 60%, transparent 100%),
+        radial-gradient(ellipse 14px 26px at 30% 6%, #f0c830 60%, transparent 100%),
+        radial-gradient(circle 110px at 50% 50%, #f5e8b0 40%, transparent 100%);
+    }
+
+    .dial-inner {
+      position: absolute;
+      inset: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #fdf5d8 0%, #f0d88a 50%, #d4a820 100%);
+      box-shadow: inset 0 2px 6px rgba(0,0,0,0.15), 0 0 0 2px rgba(180,130,20,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .minute-label {
+      position: absolute;
+      font-size: 11px;
+      font-weight: bold;
+      color: #5a3a08;
+      text-align: center;
+      transform: translate(-50%, -50%);
+      font-family: 'Georgia', serif;
+      letter-spacing: 0.5px;
+    }
+
+    .subdial {
+      position: absolute;
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 40% 35%, #fdf5d8, #e8c860);
+      border: 2px solid #b08020;
+      box-shadow: inset 0 1px 4px rgba(0,0,0,0.2);
+      bottom: 22%;
+      left: 50%;
+      transform: translateX(-50%);
+    }
+    .subdial-label {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 8px;
+      color: #7a5010;
+      white-space: nowrap;
+      font-style: italic;
+    }
+
+    .brand {
+      position: absolute;
+      top: 28%;
+      left: 50%;
+      transform: translateX(-50%);
+      text-align: center;
+      z-index: 10;
+    }
+    .brand-name {
+      font-size: 13px;
+      font-weight: bold;
+      color: #5a3a08;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+    }
+    .brand-sub {
+      font-size: 8px;
+      color: #8a6020;
+      letter-spacing: 2px;
+      margin-top: 2px;
+    }
+
+    .hand {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      transform-origin: bottom center;
+      border-radius: 2px 2px 0 0;
+    }
+    .hand-minute {
+      width: 4px;
+      height: 88px;
+      background: linear-gradient(to top, #3a2005, #7a5010, #c08020);
+      margin-left: -2px;
+      box-shadow: 1px 0 3px rgba(0,0,0,0.3);
+      border-radius: 3px 3px 0 0;
+      z-index: 20;
+    }
+    .hand-hour {
+      width: 5px;
+      height: 62px;
+      background: linear-gradient(to top, #3a2005, #6a4010, #a07018);
+      margin-left: -2.5px;
+      box-shadow: 1px 0 3px rgba(0,0,0,0.4);
+      border-radius: 3px 3px 0 0;
+      z-index: 19;
+    }
+    .hand-seconds {
+      width: 2px;
+      height: 95px;
+      background: linear-gradient(to top, #cc2200, #ff4400);
+      margin-left: -1px;
+      z-index: 21;
+    }
+    .hand-seconds::after {
+      content: '';
+      position: absolute;
+      bottom: -20px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 2px;
+      height: 20px;
+      background: #cc2200;
+      border-radius: 1px;
+    }
+
+    .center-cap {
+      position: absolute;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #d0a030, #7a5010);
+      border: 2px solid #5a3a08;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 30;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.4);
+    }
+
+    .glass {
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: linear-gradient(
+        135deg,
+        rgba(255,255,255,0.18) 0%,
+        rgba(255,255,255,0.06) 30%,
+        transparent 60%,
+        rgba(255,255,255,0.04) 100%
+      );
+      pointer-events: none;
+      z-index: 25;
+    }
+
+    .subdial-hand {
+      position: absolute;
+      bottom: 50%;
+      left: 50%;
+      width: 1.5px;
+      height: 22px;
+      background: #cc2200;
+      transform-origin: bottom center;
+      margin-left: -0.75px;
+      z-index: 5;
+      border-radius: 1px;
+    }
+    .subdial-center {
+      position: absolute;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #7a5010;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      z-index: 6;
+    }
+
+    .controls {
+      margin-top: 28px;
+      display: flex;
+      gap: 18px;
+    }
+    .btn {
+      padding: 10px 28px;
+      border: none;
+      border-radius: 24px;
+      font-family: 'Georgia', serif;
+      font-size: 14px;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      text-transform: uppercase;
+      transition: all 0.15s ease;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.4), inset 0 1px 2px rgba(255,255,255,0.2);
+    }
+    .btn-start {
+      background: linear-gradient(145deg, #2a5aab, #1a3a7b);
+      color: #c8e0ff;
+      border: 1px solid #3a6acb;
+    }
+    .btn-start:hover { background: linear-gradient(145deg, #3a6acb, #2a4a9b); transform: translateY(-1px); }
+    .btn-start:active { transform: translateY(1px); box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+    .btn-reset {
+      background: linear-gradient(145deg, #3a2a1a, #2a1a0a);
+      color: #c8a060;
+      border: 1px solid #5a4020;
+    }
+    .btn-reset:hover { background: linear-gradient(145deg, #4a3a2a, #3a2a1a); transform: translateY(-1px); }
+    .btn-reset:active { transform: translateY(1px); box-shadow: 0 2px 6px rgba(0,0,0,0.4); }
+
+    .elapsed-display {
+      margin-top: 14px;
+      color: #8ab0e0;
+      font-size: 13px;
+      letter-spacing: 2px;
+      text-align: center;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+
+<div class="watch-container">
+  <div class="crown">
+    <div class="crown-ridges">
+      <span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <div class="watch-case">
+    <div class="bezel">
+      <div class="dial" id="dial">
+        <div class="dial-inner" id="dialInner">
+
+          <div class="brand">
+            <div class="brand-name">Solaris</div>
+            <div class="brand-sub">Stopwatch</div>
+          </div>
+
+          <div class="hand hand-minute" id="handMinute"></div>
+          <div class="hand hand-hour" id="handHour"></div>
+          <div class="hand hand-seconds" id="handSeconds"></div>
+
+          <div class="center-cap"></div>
+
+          <div class="subdial" id="subdial">
+            <div class="subdial-label">SECONDS</div>
+            <div class="subdial-hand" id="subdialHand"></div>
+            <div class="subdial-center"></div>
+          </div>
+
+          <div class="glass"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <button class="btn btn-start" id="btnStart">Start</button>
+  <button class="btn btn-reset" id="btnReset">Reset</button>
+</div>
+<div class="elapsed-display" id="elapsedDisplay">0m 00s</div>
+
+<script>
+  (function buildTicks() {
+    const inner = document.getElementById('dialInner');
+    const cx = 115, cy = 115, r = 100;
+
+    for (let i = 0; i < 60; i++) {
+      const angle = (i / 60) * 360 - 90;
+      const rad = angle * Math.PI / 180;
+      const isMajor = i % 5 === 0;
+      const len = isMajor ? 14 : 8;
+      const x1 = cx + r * Math.cos(rad);
+      const y1 = cy + r * Math.sin(rad);
+      const x2 = cx + (r - len) * Math.cos(rad);
+      const y2 = cy + (r - len) * Math.sin(rad);
+
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.style.cssText = 'position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible';
+      svg.setAttribute('viewBox', '0 0 230 230');
+
+      const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+      line.setAttribute('x1', x1); line.setAttribute('y1', y1);
+      line.setAttribute('x2', x2); line.setAttribute('y2', y2);
+      line.setAttribute('stroke', isMajor ? '#5a3a08' : '#9a6820');
+      line.setAttribute('stroke-width', isMajor ? '2.5' : '1.5');
+      line.setAttribute('stroke-linecap', 'round');
+      svg.appendChild(line);
+      inner.appendChild(svg);
+
+      if (isMajor) {
+        const labelR = r - 24;
+        const lx = cx + labelR * Math.cos(rad);
+        const ly = cy + labelR * Math.sin(rad);
+        const label = document.createElement('div');
+        label.className = 'minute-label';
+        label.style.left = (lx / 230 * 100) + '%';
+        label.style.top = (ly / 230 * 100) + '%';
+        label.textContent = i === 0 ? '60' : i;
+        inner.appendChild(label);
+      }
+    }
+  })();
+
+  let running = false;
+  let startTime = null;
+  let elapsed = 0;
+  let rafId = null;
+
+  const handMinute  = document.getElementById('handMinute');
+  const handHour    = document.getElementById('handHour');
+  const handSeconds = document.getElementById('handSeconds');
+  const subdialHand = document.getElementById('subdialHand');
+  const btnStart    = document.getElementById('btnStart');
+  const btnReset    = document.getElementById('btnReset');
+  const display     = document.getElementById('elapsedDisplay');
+
+  function updateHands(ms) {
+    const totalSeconds = ms / 1000;
+    const totalMinutes = totalSeconds / 60;
+
+    const minDeg = (totalMinutes % 60) / 60 * 360;
+    const hourDeg = (totalMinutes % 60) / 60 * 360 * 0.0833;
+    const secDeg  = (totalSeconds % 60) / 60 * 360;
+
+    handMinute.style.transform  = `rotate(${minDeg}deg)`;
+    handHour.style.transform    = `rotate(${hourDeg}deg)`;
+    handSeconds.style.transform = `rotate(${secDeg}deg)`;
+    subdialHand.style.transform = `rotate(${secDeg}deg)`;
+
+    const m = Math.floor(totalMinutes);
+    const s = Math.floor(totalSeconds % 60);
+    display.textContent = `${m}m ${s.toString().padStart(2,'0')}s`;
+  }
+
+  function tick() {
+    if (!running) return;
+    elapsed = Date.now() - startTime;
+    updateHands(elapsed);
+    rafId = requestAnimationFrame(tick);
+  }
+
+  btnStart.addEventListener('click', () => {
+    if (!running) {
+      running = true;
+      startTime = Date.now() - elapsed;
+      btnStart.textContent = 'Stop';
+      tick();
+    } else {
+      running = false;
+      cancelAnimationFrame(rafId);
+      btnStart.textContent = 'Start';
+    }
+  });
+
+  btnReset.addEventListener('click', () => {
+    running = false;
+    cancelAnimationFrame(rafId);
+    elapsed = 0;
+    btnStart.textContent = 'Start';
+    updateHands(0);
+  });
+
+  updateHands(0);
+</script>
+</body>
+</html>
